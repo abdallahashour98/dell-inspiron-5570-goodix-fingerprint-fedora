@@ -1,29 +1,46 @@
-# دليل تثبيت وتشغيل مستشعر بصمة Goodix GF5288 (27c6:5301) على فيدورا (Fedora Linux)
-## من الألف إلى الياء (Comprehensive Reinstallation Guide)
+# دليل تثبيت وتشغيل مستشعر بصمة Goodix GF5288 (`27c6:5301`) على فيدورا (Fedora Linux)
+## من الألف إلى الياء — Dell Inspiron 5570
+
+> النسخة الإنجليزية: [`FEDORA_INSTALLATION_GUIDE_EN.md`](./FEDORA_INSTALLATION_GUIDE_EN.md)
 
 ---
 
 ### 1. نبذة عن المستشعر والحل التقني
-- **نوع المستشعر:** Goodix Technology Co., Ltd. Fingerprint Reader.
+- **نوع المستشعر:** Goodix Technology Co., Ltd. Fingerprint Reader
 - **معرّف الجهاز (Hardware ID):** `27c6:5301`
-- **الشريحة (Chipset):** Goodix MilanF (GF5288).
-- **التصميم:** مصفوفة سعوية (Capacitive Matrix) بحجم `108x88` بكسل مدمجة داخل زر التشغيل (Power Button).
-- **سبب عدم دعمه افتراضياً في لينكس:** الجهاز يستخدم بروتوكول Goodix Milan عبر منفذ USB CDC Data (Interface 1) مع تشفير تدفقي (LFSR Stream Cipher) وضجيج عمودي عالي (Column Fixed Pattern Noise) يحتاج معايرة ثنائية الأبعاد (2D Baseline Equalization) لكشف البصمة بدقة. قمنا بتطوير تعريف كامل مخصص له مدمج في مكتبة `libfprint`.
+- **الشريحة (Chipset):** Goodix MilanF (GF5288)
+- **اللابتوب المُختبر:** Dell Inc. Inspiron 5570 (`0810` / `X06`)
+- **أنظمة فيدورا المُختبرة:** Fedora Linux 43 و Fedora Linux 45 (Workstation Edition)
+- **التصميم:** مصفوفة سعوية (Capacitive Matrix) بحجم `108×88` بكسل مدمجة داخل زر التشغيل (Power Button).
+- **سبب عدم دعمه افتراضياً في لينكس:** الجهاز يستخدم بروتوكول Goodix Milan عبر منفذ USB (Interface 1) مع تشفير تدفقي (LFSR Stream Cipher) وضجيج عمودي عالي (Fixed Pattern Noise) يحتاج معايرة ثنائية الأبعاد (2D Baseline Equalization) لكشف البصمة بدقة. هذا المستودع يوفر تعريف `libfprint` مخصّص (`goodixmilan`) مع **تأخير استقرار 150 مللي ثانية** (`FINGER_SETTLE_DELAY_MS`) لتقليل القراءات الخاطئة عند بداية لمس الإصبع.
 
 ---
 
-### 2. الملفات الأساسية التي يجب الاحتفاظ بها (Backup)
-قبل تغيير نسخة فيدورا أو عمل فورمات، احتفظ بالمجلد التالي أو الملفات الحيوية:
-1. **ملف التعريف الرئيسي:**
-   `libfprint/libfprint/drivers/goodixmilan.c` (هذا هو الكود المصدري الكامل الذي بنيناه).
-2. **أو الأسهل:** نسخ مجلد المشروع بالكامل `goodix-fingerprint-sensor-driver-xgmk5-w` على فلاشة أو رفعه على مستودع GitHub خاص بك.
+### 2. الملفات الأساسية داخل المستودع
+1. **`driver/goodixmilan.c`** — الكود المصدري الكامل للتعريف المخصّص.
+2. **`driver/libfprint-goodixmilan.patch`** — الباتش المختصر (سطرين) لتسجيل التعريف داخل `libfprint` الرسمي.
+3. **`udev/99-goodix.rules` و `udev/99-goodix-wakeup.rules`** — قواعد صلاحيات USB وإيقاظ الجهاز.
+4. **`install.sh`** — سكربت يختصر كل خطوات التثبيت في أمر واحد.
 
 ---
 
-### 3. خطوات التثبيت بعد تنزيل فيدورا جديدة (خطوة بخطوة)
+### 3. التثبيت السريع (أمر واحد)
+
+```bash
+git clone https://github.com/abdallahashour98/dell-inspiron-5570-goodix-fingerprint-fedora.git
+cd dell-inspiron-5570-goodix-fingerprint-fedora
+chmod +x install.sh
+./install.sh
+```
+
+بعد الانتهاء، انتقل مباشرةً إلى [القسم 5: تسجيل واستخدام البصمة](#5-تسجيل-واستخدام-البصمة-enroll--verify).
+
+---
+
+### 4. خطوات التثبيت اليدوي (خطوة بخطوة)
 
 #### الخطوة 1: تحديث النظام وتثبيت حزم التطوير والتبعيات
-افتح الطرفية (Terminal) ونفّذ الأمر التالي لتثبيت جميع المتطلبات وأدوات البناء:
+افتح الطرفية (Terminal) ونفّذ الأمر التالي:
 
 ```bash
 sudo dnf update -y
@@ -31,8 +48,8 @@ sudo dnf install -y \
     git \
     gcc \
     gcc-c++ \
+    meson \
     ninja-build \
-    python3-pip \
     glib2-devel \
     libusb1-devel \
     libgusb-devel \
@@ -41,106 +58,102 @@ sudo dnf install -y \
     libgudev-devel \
     systemd-devel \
     polkit-devel \
+    cairo-devel \
+    gobject-introspection-devel \
     fprintd \
     fprintd-pam \
     authselect
 ```
 
-قم بتثبيت أداة `meson`:
-```bash
-sudo dnf install -y meson
-# أو إذا لم تكن متوفرة في المستودع:
-pip install --user meson
-```
-
 ---
 
-#### الخطوة 2: تجهيز كود libfprint المخصص
+#### الخطوة 2: تجهيز كود `libfprint` المخصص
 
-إذا كان مجلد المشروع معك:
+من داخل مجلد المستودع:
 ```bash
-cd ~/Documents/goodix-fingerprint-sensor-driver-xgmk5-w/libfprint
+git clone --depth 1 https://gitlab.freedesktop.org/libfprint/libfprint.git libfprint-src
+cp driver/goodixmilan.c libfprint-src/libfprint/drivers/goodixmilan.c
+git -C libfprint-src apply ../driver/libfprint-goodixmilan.patch
 ```
 
-> **ملاحظة:** إذا كنت تبدأ من مستودع libfprint الرسمي من الصفر:
-> 1. انسخ ملف `goodixmilan.c` إلى مسار `libfprint/libfprint/drivers/goodixmilan.c`.
-> 2. أضف السطر `'goodixmilan': {},` داخل `meson.build` في مصفوفة `drivers_info` (سطر 144 تقريباً).
-> 3. أضف السطر `'goodixmilan' : files('drivers/goodixmilan.c'),` داخل `libfprint/meson.build` في مصفوفة `driver_sources` (سطر 137 تقريباً).
+> **ملاحظة:** إذا أردت تطبيق الباتش يدوياً (أو تغيّرت أرقام السطور مستقبلاً في `libfprint` الرسمي):
+> 1. انسخ `driver/goodixmilan.c` إلى `libfprint-src/libfprint/drivers/goodixmilan.c`.
+> 2. أضف السطر `'goodixmilan': {},` داخل `libfprint-src/meson.build` في مصفوفة `drivers_info` (حوالي سطر 144).
+> 3. أضف السطر `'goodixmilan' : files('drivers/goodixmilan.c'),` داخل `libfprint-src/libfprint/meson.build` في مصفوفة `driver_sources` (حوالي سطر 137).
 
 ---
 
 #### الخطوة 3: بناء وتثبيت التعريف (Build & Install)
 
-داخل مجلد `libfprint`، نفّذ الأوامر التالية بالترتيب:
-
 ```bash
+cd libfprint-src
+
 # 1. تهيئة مسار البناء لمكتبات فيدورا 64-بت
 meson setup build --prefix=/usr --libdir=lib64 -Ddrivers=goodixmilan -Ddoc=false -Dintrospection=false
 
-# في حال كان مجلد build موجوداً مسبقاً وأردت إعادة ضبطه:
+# في حال كان مجلد build موجوداً مسبقاً وأردت إعادة تهيئته (مثلاً بعد ترقية فيدورا):
 # meson setup build --wipe --prefix=/usr --libdir=lib64 -Ddrivers=goodixmilan -Ddoc=false -Dintrospection=false
 
 # 2. ترجمة الكود (Compile)
 ninja -C build
 
-# 3. تثبيت المكتبة في النظام (ستستبدل libfprint-2.so.2 في /usr/lib64)
+# 3. تثبيت المكتبة وتحديث صلاحية SELinux والـ linker cache
 sudo ninja -C build install
+sudo restorecon -v /usr/lib64/libfprint-2.so*
+sudo ldconfig
+
+cd ..
 ```
 
 ---
 
-#### الخطوة 4: ضبط صلاحيات USB وقواعد udev
+#### الخطوة 4: ضبط صلاحيات USB وقواعد `udev`
 
-لكي يتمكن النظام وخدمة `fprintd` من الوصول للمستشعر وضبط إيقاظ الجهاز:
+انسخ القواعد المرفقة في المستودع وفعّلها:
 
-1. أنشئ ملف القواعد الأول لصلاحيات المستخدم:
 ```bash
-sudo bash -c 'cat << "EOF" > /etc/udev/rules.d/99-goodix.rules
-SUBSYSTEM=="usb", ATTR{idVendor}=="27c6", ATTR{idProduct}=="5301", MODE="0666"
-EOF'
-```
-
-2. أنشئ ملف القواعد الثاني لتفعيل ميزة الإيقاظ (Wakeup):
-```bash
-sudo bash -c 'cat << "EOF" > /etc/udev/rules.d/99-goodix-wakeup.rules
-SUBSYSTEM=="usb", ATTR{idVendor}=="27c6", ATTR{idProduct}=="5301", ATTR{power/wakeup}="enabled"
-EOF'
-```
-
-3. إعادة تحميل قواعد udev لتطبيقها فوراً:
-```bash
+sudo cp udev/99-goodix.rules /etc/udev/rules.d/99-goodix.rules
+sudo cp udev/99-goodix-wakeup.rules /etc/udev/rules.d/99-goodix-wakeup.rules
 sudo udevadm control --reload
 sudo udevadm trigger
 ```
 
+محتوى الملفين:
+- `/etc/udev/rules.d/99-goodix.rules`:
+  ```udev
+  SUBSYSTEM=="usb", ATTR{idVendor}=="27c6", ATTR{idProduct}=="5301", MODE="0666"
+  ```
+- `/etc/udev/rules.d/99-goodix-wakeup.rules`:
+  ```udev
+  SUBSYSTEM=="usb", ATTR{idVendor}=="27c6", ATTR{idProduct}=="5301", ATTR{power/wakeup}="enabled"
+  ```
+
 ---
 
-#### الخطوة 5: تفعيل تسجيل الدخول بالبصمة في فيدورا (PAM / Authselect)
-
-فيدورا تعتمد على أداة `authselect` لإدارة المصادقة:
+#### الخطوة 5: تفعيل تسجيل الدخول بالبصمة في فيدورا (`authselect` / PAM)
 
 ```bash
-# تفعيل ميزة البصمة في نظام الدخول
 sudo authselect enable-feature with-fingerprint
-
-# تطبيق التغييرات
 sudo authselect apply-changes
-
-# تشغيل وإعادة بدء خدمة fprintd
 sudo systemctl enable --now fprintd
 sudo systemctl restart fprintd
 ```
 
 ---
 
-### 4. تسجيل واستخدام البصمة (Enroll & Verify)
+### 5. تسجيل واستخدام البصمة (Enroll & Verify)
 
-#### 1. مسح أي بصمات قديمة تالفة:
+#### 1. التأكد من تعرّف النظام على المستشعر والبصمات المسجّلة:
 ```bash
-fprintd-delete $USER
+fprintd-list "$USER"
 ```
 
-#### 2. تسجيل بصمة جديدة (Enrollment):
+#### 2. (اختياري) مسح أي بصمات قديمة:
+```bash
+fprintd-delete "$USER"
+```
+
+#### 3. تسجيل بصمة جديدة (Enrollment):
 ```bash
 fprintd-enroll
 ```
@@ -149,54 +162,80 @@ fprintd-enroll
 - **ضع إصبعك بثبات** ثم ارفعه عندما يطلب منك (التعريف مبرمج لينتظر رفع إصبعك تماماً قبل بدء المحاولة التالية).
 - في كل محاولة، حرّك إصبعك زاوية خفيفة (يمين/يسار/أعلى) حتى تغطي البصمة من عدة جهات لضمان فتح سريع من أي زاوية.
 
-#### 3. التحقق من البصمة (Verification):
+#### 4. التحقق من البصمة (Verification):
 ```bash
 fprintd-verify
 ```
-ضع إصبعك وسيظهر لك مباشرة:
+سيظهر لك:
 ```text
 Verify result: verify-match (done)
 ```
 
 ---
 
-### 5. ملاحظات هامة حول طبيعة الجهاز وزر التشغيل (Power Button)
+### 6. ملاحظات هامة حول طبيعة الجهاز وزر التشغيل (Power Button)
 
 1. **الفتح عند إطفاء الشاشة (Blanked / Lock Screen):**
    - المستشعر مدمج فعلياً في زر الباور.
    - عندما تكون الشاشة مطفأة بالكامل (Black Screen)، يدخل سطح المكتب جنوم (GNOME) في وضع حفظ الطاقة ويوقف مؤقتاً استقبال مدخلات PAM للبصمة.
-   - **طريقة الفتح بلمسة واحدة:** اضغط على زر الباور (ضغطة فيزيائية) بنفس إصبعك المسجل:
-     - الضغطة تقوم بإيقاظ الشاشة فوراً عبر ACPI.
-     - في نفس جزء من الثانية، يقرأ المستشعر بصمتك ويقوم بالدخول لسطح المكتب دون الحاجة لإدخال الباسورد.
+   - **طريقة الفتح بلمسة واحدة:** اضغط على زر الباور (ضغطة فيزيائية) بنفس إصبعك المسجّل:
+     - الضغطة توقظ الشاشة فوراً عبر ACPI.
+     - في نفس اللحظة تقريباً يقرأ المستشعر بصمتك ويفتح سطح المكتب دون إدخال كلمة المرور.
 
-2. **الاستخدامات المفعلة تلقائياً للبصمة:**
+2. **الاستخدامات المفعّلة تلقائياً للبصمة:**
    - شاشة القفل (Lock Screen).
    - تسجيل الدخول عند بدء التشغيل (GDM Login).
-   - استخدام `sudo` في الطرفية (تطلب البصمة بدلاً من كلمة المرور).
+   - استخدام `sudo` في الطرفية.
    - نوافذ الصلاحيات الإدارية (Polkit) لتثبيت البرامج أو تعديل الإعدادات.
 
 ---
 
-### 6. استكشاف الأخطاء وإصلاحها (Troubleshooting)
+### 7. تعديل سرعة قراءة البصمة (`FINGER_SETTLE_DELAY_MS`)
 
-- **لمتابعة لوج المستشعر والخدمة لحظياً:**
+إذا شعرت أن القراءة تلتقط الفريم بسرعة زائدة قبل أن يستقر إصبعك، عدّل قيمة `FINGER_SETTLE_DELAY_MS` في [`driver/goodixmilan.c`](./driver/goodixmilan.c) (الافتراضي: **`150`** مللي ثانية؛ يمكن تجربتها بين `100` و`250`)، ثم أعد البناء والتثبيت:
+
+```bash
+cp driver/goodixmilan.c libfprint-src/libfprint/drivers/goodixmilan.c
+ninja -C libfprint-src/build
+sudo ninja -C libfprint-src/build install
+sudo restorecon -v /usr/lib64/libfprint-2.so*
+sudo systemctl restart fprintd
+```
+
+---
+
+### 8. استكشاف الأخطاء وإصلاحها وتحديثات فيدورا
+
+- **لمتابعة لوج المستشعر والقيم لحظياً (`mean`, `std`, `diff`):**
   ```bash
   journalctl -u fprintd -f
   ```
-- **إذا شعرت أن الخدمة متوقفة أو لا تستجيب:**
+- **ملاحظة لمعايرة أجهزة أخرى من نفس الموديل:**
+  لو لم يكتشف التعريف اللمس على جهاز آخر بنفس الشريحة `27c6:5301`، راجع قيم `mean` و`std` في `journalctl -u fprintd -f` وعدّل الشرط `mean < 2280.0 && std_dev >= 65.0` في `driver/goodixmilan.c`.
+- **إذا توقفت الخدمة أو لم تستجب:**
   ```bash
   sudo systemctl restart fprintd
   ```
-- **للتأكد من أن النظام يتعرف على القطعة:**
+- **للتأكد من أن النظام يتعرف على القطعة عبر USB:**
   ```bash
   lsusb -d 27c6:5301
   ```
   يجب أن يظهر:
-  `Bus ... Device ...: ID 27c6:5301 Shenzhen Goodix Technology Co., Ltd. Fingerprint Reader`
-- **إذا حدث خطأ بعد تحديث نظام فيدورا (System Update):**
-  في بعض الأحيان، عند تحديث حزمة `libfprint` الرسمية عبر `dnf update`، قد تقوم فيدورا بكتابة النسخة الأصلية فوق المكتبة المعدلة.
-  الحل بسيط جداً: فقط ادخل مجلد البناء ونفّذ أمر التثبيت مجدداً:
+  `Bus ... Device ...: ID 27c6:5301 Shenzhen Goodix Technology Co.,Ltd. Fingerprint Reader`
+- **إذا اختفت البصمة بعد تحديث `dnf` أو ترقية إصدار فيدورا (مثل 43 ← 45):**
+  تحديث حزمة `libfprint` الرسمية يستبدل `/usr/lib64/libfprint-2.so.2.0.0` بالنسخة الأصلية التي لا تحتوي على `goodixmilan`، فتظهر رسالة `No devices available` (مع بقاء بصماتك محفوظة في `/var/lib/fprint/`).
+  الحل:
   ```bash
-  cd ~/Documents/goodix-fingerprint-sensor-driver-xgmk5-w/libfprint/build
-  sudo ninja install && sudo systemctl restart fprintd
+  cd dell-inspiron-5570-goodix-fingerprint-fedora
+  meson setup libfprint-src/build libfprint-src --wipe \
+    --prefix=/usr --libdir=lib64 -Ddrivers=goodixmilan -Ddoc=false -Dintrospection=false
+  ninja -C libfprint-src/build
+  sudo ninja -C libfprint-src/build install
+  sudo restorecon -v /usr/lib64/libfprint-2.so*
+  sudo systemctl restart fprintd
   ```
+- **(اختياري) منع `dnf` من استبدال `libfprint` تلقائياً:**
+  ```bash
+  echo "excludepkgs=libfprint" | sudo tee -a /etc/dnf/dnf.conf
+  ```
+  *(تذكّر إزالة السطر مؤقتاً عند الترقية لإصدار فيدورا رئيسي جديد ثم إعادة البناء بعد الترقية.)*
