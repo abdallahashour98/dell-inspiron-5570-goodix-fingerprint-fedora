@@ -1,0 +1,793 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "value": "0x27C6",
+      "source": "milanFusb.inf [Standard.NTamd64] USB\\Vid_27C6&Pid_5301&mi_00",
+      "name": "usb.vid",
+      "group": "usb"
+    },
+    {
+      "value": "0x5301",
+      "source": "milanFusb.inf [Standard.NTamd64] USB\\Vid_27C6&Pid_5301&mi_00",
+      "name": "usb.pid",
+      "group": "usb"
+    },
+    {
+      "value": "mi_00",
+      "source": "milanFusb.inf [Standard.NTamd64]",
+      "name": "usb.interface",
+      "group": "usb"
+    },
+    {
+      "value": "{53D29EF7-377C-4D14-864B-EB3A85769359}",
+      "source": "milanFusb.inf [Version] ClassGuid (Biometric)",
+      "name": "usb.device_class_guid",
+      "group": "usb"
+    },
+    {
+      "value": "WinUSB",
+      "source": "milanFusb.inf [milansFusb_AddReg] LowerFilters",
+      "name": "usb.lower_filter",
+      "group": "usb"
+    },
+    {
+      "value": "WDF user-mode driver (UMDf) with WinUSB lower filter",
+      "source": "milanFusb.inf [MyDevice_Install.NT.Wdf] and milanFusb.dll DllMain",
+      "name": "usb.driver_model",
+      "group": "usb"
+    },
+    {
+      "value": 64,
+      "unit": "bytes",
+      "source": "sub_180003010 EvtUsbReadPipeReadComplete steps 0x40; sub_180011f38 sends 0x40",
+      "name": "usb.transfer_unit",
+      "group": "usb"
+    },
+    {
+      "value": 32768,
+      "unit": "bytes",
+      "source": "sub_180003010 EvtUsbReadPipeReadComplete (0x8000 loop bound)",
+      "name": "usb.read_buffer_max",
+      "group": "usb"
+    },
+    {
+      "value": "runtime-discovered interrupt IN/OUT; no endpoint address is hardcoded",
+      "source": "sub_1800078f4 SelectInterfaces (WDF pipe type 3 = interrupt)",
+      "name": "usb.endpoint_policy",
+      "group": "usb"
+    },
+    {
+      "value": 64,
+      "unit": "bytes",
+      "source": "sub_180012694 UsbSendDataToDevice and sub_180011f38",
+      "name": "packet.frame_size",
+      "group": "packet"
+    },
+    {
+      "value": "((cmd0 << 3) | cmd1) * 2",
+      "source": "sub_180012694 UsbSendDataToDevice",
+      "name": "packet.header_formula",
+      "group": "packet"
+    },
+    {
+      "value": "payload_len + 1 (the trailing checksum byte is counted)",
+      "source": "sub_180012694 UsbSendDataToDevice",
+      "name": "packet.length_formula",
+      "group": "packet"
+    },
+    {
+      "value": 61,
+      "unit": "bytes",
+      "source": "sub_180012694: first packet = 3-byte header + 61 data bytes",
+      "name": "packet.first_payload_bytes",
+      "group": "packet"
+    },
+    {
+      "value": 63,
+      "unit": "bytes",
+      "source": "sub_180012694: later packets = 1-byte header + 63 data bytes",
+      "name": "packet.continuation_payload_bytes",
+      "group": "packet"
+    },
+    {
+      "value": 0,
+      "unit": "bit in header byte",
+      "source": "sub_180012694: header |= 1 for packets after the first",
+      "name": "packet.continuation_bit",
+      "group": "packet"
+    },
+    {
+      "value": "0xAA - (header + len_lo + len_hi + sum(payload)) & 0xFF",
+      "source": "sub_180012694 UsbSendDataToDevice",
+      "name": "packet.checksum_formula",
+      "group": "packet"
+    },
+    {
+      "value": "0x88",
+      "source": "sub_180012694 UsbSendDataToDevice (checksum flag != 1)",
+      "name": "packet.checksum_disabled",
+      "group": "packet"
+    },
+    {
+      "value": "header + len_lo + len_hi + sum(payload) == 0xAA (mod 256)",
+      "source": "sub_180012f0c data_from_device",
+      "name": "packet.crc_valid_formula",
+      "group": "packet"
+    },
+    {
+      "value": "0x88",
+      "source": "sub_180012f0c data_from_device (header byte 0x88 accepted without a sum)",
+      "name": "packet.crc_ack_exception",
+      "group": "packet"
+    },
+    {
+      "value": 4096,
+      "unit": "bytes",
+      "source": "bounded by the driver's 64-byte packet buffer chain; not a protocol limit",
+      "estimated": true,
+      "name": "packet.max_command_payload",
+      "group": "packet"
+    },
+    {
+      "value": "cmd0=0, cmd1=0, payload {0x00,0x00}",
+      "source": "sub_180014ccc device_enable (First cmd: NOP)",
+      "name": "command.nop",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=10, cmd1=1, payload {mode,0x14} or {mode,0x32}",
+      "source": "sub_180018d4c gfresetMCUAndfingerprint",
+      "name": "command.reset",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=10, cmd1=4, 64-byte reply",
+      "source": "sub_180011b8c",
+      "name": "command.get_version",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=8, cmd1=0, payload {0x00,addr_lo,addr_hi,data...}",
+      "source": "sub_180011af4 ChipRegWrite",
+      "name": "command.register_write",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=8, cmd1=1, payload {0x00,addr_lo,addr_hi,len_lo,len_hi}",
+      "source": "sub_180011950 ChipRegRead",
+      "name": "command.register_read",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=2, cmd1=0, payload {0x01,0x00}",
+      "source": "sub_18000bdb0 milanEGSetMode mode 2 and sub_18000dff0 milanLSetMode mode 2",
+      "name": "command.image",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=2, cmd1=0, payload {0x00,0x00}",
+      "source": "sub_18000cde0 milanFSetMode mode 0",
+      "name": "command.image_stop",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=5",
+      "source": "sub_180012f0c data_from_device dispatch (0x5 = NAV data)",
+      "name": "command.nav",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=6",
+      "source": "sub_180012f0c and sub_180018d4c (IRQ status buffer 0x18004f0c3)",
+      "name": "command.irq",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=7, cmd1=0, payload {0x14,0x00}",
+      "source": "sub_18000bdb0 milanEGSetMode mode 7",
+      "name": "command.irq_poll",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=3, cmd1=type, first payload byte 12/13/14",
+      "source": "sub_18000bdb0 milanEGSetMode mode 3",
+      "name": "command.fdt",
+      "group": "command"
+    },
+    {
+      "value": "cmd0=10, cmd1=2, payload {0x00,0x32}",
+      "source": "sub_1800161f8 gfUpdatefirmware (TESTAPP path)",
+      "name": "command.firmware_start",
+      "group": "command"
+    },
+    {
+      "value": "0x1010",
+      "source": "sub_180014ccc device_enable",
+      "name": "init.vendor_id_value",
+      "group": "init"
+    },
+    {
+      "value": 8,
+      "source": "sub_180014ccc device_enable",
+      "name": "init.vendor_id_register",
+      "group": "init"
+    },
+    {
+      "value": 6,
+      "source": "sub_180014ccc device_enable (2-byte read-back)",
+      "name": "init.vendor_id_read_register",
+      "group": "init"
+    },
+    {
+      "value": "0x1111",
+      "source": "sub_180014ccc device_enable",
+      "name": "init.second_write_value",
+      "group": "init"
+    },
+    {
+      "value": 0,
+      "source": "sub_180014ccc device_enable (4-byte read after 0x1111)",
+      "name": "init.chip_id_register",
+      "group": "init"
+    },
+    {
+      "value": 4,
+      "source": "sub_180014ccc device_enable (low 3 bytes form the sensor id)",
+      "name": "init.chip_id_bytes",
+      "group": "init"
+    },
+    {
+      "value": 64,
+      "source": "sub_180011b8c and sub_180014ccc device_enable",
+      "name": "init.version_reply_bytes",
+      "group": "init"
+    },
+    {
+      "value": "0x14",
+      "source": "sub_180018d4c gfresetMCUAndfingerprint",
+      "name": "init.reset_payload_byte",
+      "group": "init"
+    },
+    {
+      "value": "0x32",
+      "source": "sub_180018d4c gfresetMCUAndfingerprint (mode 2 or 7)",
+      "name": "init.reset_payload_byte_alt",
+      "group": "init"
+    },
+    {
+      "value": 3000,
+      "source": "sub_180014ccc device_enable passes 0xbb8",
+      "name": "init.reset_timeout_ms",
+      "group": "init"
+    },
+    {
+      "value": 5,
+      "source": "sub_180012f0c data_from_device (callback gets payload+5)",
+      "name": "image.header_bytes",
+      "group": "image"
+    },
+    {
+      "value": 2,
+      "source": "sensor table 0x180038320 frame bytes = width * height * 2",
+      "name": "image.pixel_bytes",
+      "group": "image"
+    },
+    {
+      "value": "little-endian 16-bit grayscale",
+      "source": "sensor table 0x180038320 and 16-bit stride",
+      "name": "image.pixel_encoding",
+      "group": "image"
+    },
+    {
+      "value": 1,
+      "source": "sub_180012f0c data_from_device (length - 6)",
+      "name": "image.checksum_bytes",
+      "group": "image"
+    },
+    {
+      "value": "5 + width * height * 2 + 1",
+      "source": "sub_180012f0c data_from_device and sensor table",
+      "name": "image.payload_formula",
+      "group": "image"
+    },
+    {
+      "value": "Software\\Goodix\\FP\\parameter\\IsDecrypt (default 1)",
+      "source": "milanFusb.dll strings / sub_180011c74",
+      "name": "image.decrypt_registry",
+      "group": "image"
+    },
+    {
+      "value": 108,
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 0; selected by sub_180014ccc",
+      "name": "sensor.0x2202.width",
+      "group": "sensor"
+    },
+    {
+      "value": 88,
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 0",
+      "name": "sensor.0x2202.height",
+      "group": "sensor"
+    },
+    {
+      "value": 19008,
+      "unit": "bytes",
+      "source": "table at 0x180038320, index 0",
+      "name": "sensor.0x2202.frame_bytes",
+      "group": "sensor"
+    },
+    {
+      "value": "108 x 14",
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 0",
+      "name": "sensor.0x2202.nav_size",
+      "group": "sensor"
+    },
+    {
+      "value": 3024,
+      "unit": "bytes",
+      "source": "table at 0x180038320, index 0",
+      "name": "sensor.0x2202.nav_bytes",
+      "group": "sensor"
+    },
+    {
+      "value": "milanF",
+      "source": "sub_180014ccc -> sub_18000c990 -> sub_18000cde0",
+      "name": "sensor.0x2202.driver",
+      "group": "sensor"
+    },
+    {
+      "value": 176,
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 1",
+      "name": "sensor.0x2207.width",
+      "group": "sensor"
+    },
+    {
+      "value": 64,
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 1",
+      "name": "sensor.0x2207.height",
+      "group": "sensor"
+    },
+    {
+      "value": 22528,
+      "unit": "bytes",
+      "source": "table at 0x180038320, index 1",
+      "name": "sensor.0x2207.frame_bytes",
+      "group": "sensor"
+    },
+    {
+      "value": "16 x 64",
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 1",
+      "name": "sensor.0x2207.nav_size",
+      "group": "sensor"
+    },
+    {
+      "value": 2048,
+      "unit": "bytes",
+      "source": "table at 0x180038320, index 1",
+      "name": "sensor.0x2207.nav_bytes",
+      "group": "sensor"
+    },
+    {
+      "value": "milanEG",
+      "source": "sub_180014ccc -> sub_18000b3f4 -> sub_18000bdb0",
+      "name": "sensor.0x2207.driver",
+      "group": "sensor"
+    },
+    {
+      "value": 176,
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 2",
+      "name": "sensor.0x2208.width",
+      "group": "sensor"
+    },
+    {
+      "value": 54,
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 2",
+      "name": "sensor.0x2208.height",
+      "group": "sensor"
+    },
+    {
+      "value": 19008,
+      "unit": "bytes",
+      "source": "table at 0x180038320, index 2",
+      "name": "sensor.0x2208.frame_bytes",
+      "group": "sensor"
+    },
+    {
+      "value": "16 x 54",
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 2",
+      "name": "sensor.0x2208.nav_size",
+      "group": "sensor"
+    },
+    {
+      "value": 1728,
+      "unit": "bytes",
+      "source": "table at 0x180038320, index 2",
+      "name": "sensor.0x2208.nav_bytes",
+      "group": "sensor"
+    },
+    {
+      "value": "milanEG",
+      "source": "sub_180014ccc -> sub_18000b3f4 -> sub_18000bdb0",
+      "name": "sensor.0x2208.driver",
+      "group": "sensor"
+    },
+    {
+      "value": 132,
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 3",
+      "name": "sensor.0x2205.width",
+      "group": "sensor"
+    },
+    {
+      "value": 112,
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 3",
+      "name": "sensor.0x2205.height",
+      "group": "sensor"
+    },
+    {
+      "value": 29568,
+      "unit": "bytes",
+      "source": "table at 0x180038320, index 3",
+      "name": "sensor.0x2205.frame_bytes",
+      "group": "sensor"
+    },
+    {
+      "value": "132 x 24",
+      "unit": "pixels",
+      "source": "table at 0x180038320, index 3",
+      "name": "sensor.0x2205.nav_size",
+      "group": "sensor"
+    },
+    {
+      "value": 6336,
+      "unit": "bytes",
+      "source": "table at 0x180038320, index 3",
+      "name": "sensor.0x2205.nav_bytes",
+      "group": "sensor"
+    },
+    {
+      "value": "milanL",
+      "source": "sub_180014ccc -> sub_18000dbd4 -> sub_18000dff0",
+      "name": "sensor.0x2205.driver",
+      "group": "sensor"
+    },
+    {
+      "value": 31400,
+      "unit": "bytes",
+      "source": "sub_180014ccc device_enable (0x7aa8 at 0x1800230a0)",
+      "name": "firmware.platform_f0_bytes",
+      "group": "firmware"
+    },
+    {
+      "value": 24352,
+      "unit": "bytes",
+      "source": "sub_180014ccc device_enable (0x5f20 at 0x18002ab50)",
+      "name": "firmware.platform_f1_bytes",
+      "group": "firmware"
+    },
+    {
+      "value": "none",
+      "source": "sub_180014ccc device_enable (unknown platform branch)",
+      "name": "firmware.platform_f2_blob",
+      "group": "firmware"
+    },
+    {
+      "value": 2,
+      "source": "sub_180017544 gf_get_oneframe calls gf_set_mode(2,0,0)",
+      "name": "mode.image",
+      "group": "mode"
+    },
+    {
+      "value": 3,
+      "source": "sub_1800173f8 calls gf_set_mode(3,timeout,1)",
+      "name": "mode.fdt",
+      "group": "mode"
+    },
+    {
+      "value": 4,
+      "source": "sub_18000bdb0 milanEGSetMode",
+      "name": "mode.cmd4",
+      "group": "mode"
+    },
+    {
+      "value": 5,
+      "source": "sub_18000bdb0 milanEGSetMode",
+      "name": "mode.cmd5",
+      "group": "mode"
+    },
+    {
+      "value": 6,
+      "source": "sub_18000bdb0 milanEGSetMode",
+      "name": "mode.cmd6",
+      "group": "mode"
+    },
+    {
+      "value": 7,
+      "source": "sub_18000bdb0 milanEGSetMode",
+      "name": "mode.irq",
+      "group": "mode"
+    },
+    {
+      "value": "0x180012694",
+      "source": "milanFusb.dll .text",
+      "name": "function.UsbSendDataToDevice",
+      "group": "function"
+    },
+    {
+      "value": "0x180014CCC",
+      "source": "milanFusb.dll .text",
+      "name": "function.device_enable",
+      "group": "function"
+    },
+    {
+      "value": "0x180012F0C",
+      "source": "milanFusb.dll .text",
+      "name": "function.data_from_device",
+      "group": "function"
+    },
+    {
+      "value": "0x180017BD4",
+      "source": "milanFusb.dll .text",
+      "name": "function.gf_set_mode",
+      "group": "function"
+    },
+    {
+      "value": "0x18000BDB0",
+      "source": "milanFusb.dll .text (gf_milanEG.c)",
+      "name": "function.milanEGSetMode",
+      "group": "function"
+    },
+    {
+      "value": "0x18000CDE0",
+      "source": "milanFusb.dll .text (gf_milanF.c)",
+      "name": "function.milanFSetMode",
+      "group": "function"
+    },
+    {
+      "value": "0x18000DFF0",
+      "source": "milanFusb.dll .text (gf_milanL.c)",
+      "name": "function.milanLSetMode",
+      "group": "function"
+    },
+    {
+      "value": "0x180011AF4",
+      "source": "milanFusb.dll .text",
+      "name": "function.ChipRegWrite",
+      "group": "function"
+    },
+    {
+      "value": "0x180011950",
+      "source": "milanFusb.dll .text",
+      "name": "function.ChipRegRead",
+      "group": "function"
+    },
+    {
+      "value": "0x180011B8C",
+      "source": "milanFusb.dll .text",
+      "name": "function.get_version",
+      "group": "function"
+    },
+    {
+      "value": "0x180018D4C",
+      "source": "milanFusb.dll .text",
+      "name": "function.gfresetMCUAndfingerprint",
+      "group": "function"
+    },
+    {
+      "value": "0x18001635C",
+      "source": "milanFusb.dll .text",
+      "name": "function.gf_captureFingerdata",
+      "group": "function"
+    },
+    {
+      "value": "0x180017544",
+      "source": "milanFusb.dll .text",
+      "name": "function.gf_get_oneframe",
+      "group": "function"
+    },
+    {
+      "value": "0x1800078F4",
+      "source": "milanFusb.dll .text",
+      "name": "function.SelectInterfaces",
+      "group": "function"
+    },
+    {
+      "value": "0x180003010",
+      "source": "milanFusb.dll .text",
+      "name": "function.EvtUsbReadPipeReadComplete",
+      "group": "function"
+    },
+    {
+      "value": "0x180011F38",
+      "source": "milanFusb.dll .text",
+      "name": "function.send_packet",
+      "group": "function"
+    },
+    {
+      "value": "0x180038320",
+      "source": "milanFusb.dll .data (7 x u16 per record, 14-byte stride)",
+      "name": "data.sensor_table",
+      "group": "data"
+    },
+    {
+      "value": "Goodix-Fingerprint-Sensor-Driver_XGMK5_WIN64_1.0.33.800_A05_02.EXE",
+      "source": "original Dell/Inno Setup package filename",
+      "name": "package.installer",
+      "group": "package"
+    },
+    {
+      "value": "drivers/production/Windows10-x64/",
+      "source": "unpacked Inno Setup payload",
+      "name": "package.driver_path",
+      "group": "package"
+    },
+    {
+      "value": "EngineAdapter.dll",
+      "source": "milanFusb.inf EngineAdapterBinary",
+      "name": "package.engine_binary",
+      "group": "package"
+    },
+    {
+      "value": "2bc48ced044aee87c0f9288850fa1613faf1a73e4fef428a9ae765a3286fc406",
+      "source": "sha256 of unpacked milanFusb.dll",
+      "name": "driver.milanFusb_sha256",
+      "group": "driver"
+    },
+    {
+      "value": "0x180000000",
+      "source": "PE optional header of milanFusb.dll",
+      "name": "driver.image_base",
+      "group": "driver"
+    },
+    {
+      "value": "{0x00,0x00}",
+      "source": "verified packet a8 03 00 00 00 ff (length 3 = payload 2 + checksum)",
+      "name": "command.get_version_payload",
+      "group": "command"
+    },
+    {
+      "value": "{0x00,0x00}",
+      "source": "verified packet 60 03 00 00 00 47",
+      "name": "command.cmd6_payload",
+      "group": "command"
+    },
+    {
+      "value": "{0x01,0x00}",
+      "source": "verified packet 50 03 00 01 00 56",
+      "name": "command.nav_payload",
+      "group": "command"
+    },
+    {
+      "value": "00 03 00 00 00 a7",
+      "source": "sub_180012694 UsbSendDataToDevice",
+      "name": "packet.nop_example",
+      "group": "packet"
+    },
+    {
+      "value": "a2 03 00 00 14 f1",
+      "source": "sub_180018d4c gfresetMCUAndfingerprint",
+      "name": "packet.reset_0x14_example",
+      "group": "packet"
+    },
+    {
+      "value": "a8 03 00 00 00 ff",
+      "source": "sub_180011b8c get_version",
+      "name": "packet.version_example",
+      "group": "packet"
+    },
+    {
+      "value": "80 06 00 00 08 00 10 10 fc",
+      "source": "sub_180011af4 ChipRegWrite",
+      "name": "packet.register_write_example",
+      "group": "packet"
+    },
+    {
+      "value": "82 06 00 00 06 00 02 00 1a",
+      "source": "sub_180011950 ChipRegRead",
+      "name": "packet.register_read_example",
+      "group": "packet"
+    },
+    {
+      "value": "20 03 00 01 00 86",
+      "source": "sub_180017544 gf_get_oneframe",
+      "name": "packet.image_request_example",
+      "group": "packet"
+    },
+    {
+      "value": "NOP -> reset -> version -> firmware blob -> write reg 8 = 0x1010 -> read reg 6 -> write reg 8 = 0x1111 -> reset -> read reg 0 -> chip id",
+      "source": "sub_180014ccc device_enable",
+      "name": "init.packet_order",
+      "group": "init"
+    },
+    {
+      "value": 14,
+      "unit": "bytes",
+      "source": "0x180038320 record layout, 7 little-endian u16 words",
+      "name": "data.sensor_table_stride",
+      "group": "data"
+    },
+    {
+      "value": 7,
+      "unit": "u16 per record",
+      "source": "0x180038320 record layout",
+      "name": "data.sensor_table_words",
+      "group": "data"
+    },
+    {
+      "value": 14270,
+      "source": "0x180038320 record for chip 0x2202",
+      "name": "sensor.0x2202.table_word",
+      "group": "sensor"
+    },
+    {
+      "value": 17966,
+      "source": "0x180038320 record for chip 0x2207",
+      "name": "sensor.0x2207.table_word",
+      "group": "sensor"
+    },
+    {
+      "value": 17966,
+      "source": "0x180038320 record for chip 0x2208",
+      "name": "sensor.0x2208.table_word",
+      "group": "sensor"
+    },
+    {
+      "value": 22190,
+      "source": "0x180038320 record for chip 0x2205",
+      "name": "sensor.0x2205.table_word",
+      "group": "sensor"
+    },
+    {
+      "value": "five bytes are skipped by milanFusb.dll; meaning unresolved",
+      "source": "sub_18001635c gf_captureFingerdata and sub_180017544 gf_get_oneframe",
+      "name": "image.header_status",
+      "group": "image"
+    },
+    {
+      "value": "payload + 5, length - 6",
+      "source": "sub_18001635c gf_captureFingerdata",
+      "name": "image.callback_window",
+      "group": "image"
+    },
+    {
+      "value": "not found in milanFusb.dll",
+      "source": "static analysis of milanFusb.dll; IsDecrypt is read in sub_180011c74",
+      "name": "security.aes_algorithm",
+      "group": "security"
+    },
+    {
+      "value": "cmd0=2, cmd1=0, payload {0x00,0x00}",
+      "source": "sub_18000cde0 milanFSetMode",
+      "name": "mode.milanF_mode0",
+      "group": "mode"
+    },
+    {
+      "value": "cmd0=2, cmd1=0, payload {0x01}",
+      "source": "sub_18000bdb0 milanEGSetMode",
+      "name": "mode.eg_mode2",
+      "group": "mode"
+    },
+    {
+      "value": "{0x01}",
+      "source": "sub_18000bdb0 milanEGSetMode / sub_18000cde0 milanFSetMode",
+      "name": "mode.cmd5_payload",
+      "group": "mode"
+    },
+    {
+      "value": "{0x14}",
+      "source": "sub_18000bdb0 milanEGSetMode / sub_18000cde0 milanFSetMode",
+      "name": "mode.cmd7_payload",
+      "group": "mode"
+    }
+  ]
+}

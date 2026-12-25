@@ -1,0 +1,16 @@
+# Build outputs & cloned sources
+build/
+libfprint-src/
+target/
+
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Captures, images, logs & local workspace artifacts
+shots/
+*.png
+*.jpg
+*.log
+.DS_Store
