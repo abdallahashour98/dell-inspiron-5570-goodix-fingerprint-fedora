@@ -5,7 +5,7 @@ Custom `libfprint` driver (`goodixmilan`), udev rules, reverse-engineering docum
 > **Tested on:** Fedora Linux 43 & Fedora Linux 45 (Workstation Edition)
 > **Hardware:** Dell Inc. Inspiron 5570 (`0810` / `X06`), Goodix GF5288 `27c6:5301` (`108×88` capacitive matrix, LFSR-scrambled USB CDC/bulk stream)
 
-> **بالعربي:** تعريف `libfprint` مخصّص لتشغيل مستشعر بصمة **Goodix GF5288 (`27c6:5301`)** المدمج في زر التشغيل على لابتوب **Dell Inspiron 5570** على نظام **فيدورا لينكس** (مُجرّب على Fedora 43 و45)، مع قواعد `udev` وسكربت تثبيت مباشر وأدوات التطوير والهندسة العكسية. الدليل العربي الكامل موجود في [`FEDORA_INSTALLATION_GUIDE.md`](./FEDORA_INSTALLATION_GUIDE.md).
+> **Guides:** [English Installation Guide](./FEDORA_INSTALLATION_GUIDE_EN.md) | [الدليل العربي الكامل](./FEDORA_INSTALLATION_GUIDE.md)
 
 ---
 
@@ -25,6 +25,7 @@ Custom `libfprint` driver (`goodixmilan`), udev rules, reverse-engineering docum
 │   ├── goodix_poc.py                # Linux pyusb proof-of-concept script
 │   └── live_capture.py              # Live frame capture & image generation tool
 ├── install.sh                       # One-command Fedora installer
+├── FEDORA_INSTALLATION_GUIDE_EN.md  # Detailed English installation guide
 ├── FEDORA_INSTALLATION_GUIDE.md     # Detailed Arabic installation guide
 └── README.md
 ```
