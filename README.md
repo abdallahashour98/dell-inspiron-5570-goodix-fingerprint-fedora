@@ -23,9 +23,7 @@ Custom `libfprint` driver (`goodixmilan`), udev rules, reverse-engineering docum
 │   └── mechanics.json               # Machine-readable protocol specification
 ├── tools/
 │   ├── goodix_poc.py                # Linux pyusb proof-of-concept script
-│   ├── live_capture.py              # Live frame capture & image generation tool
-│   ├── gui_server.py                # Local web-based visual enrollment studio
-│   └── workbench/                   # Rust/egui offline USB protocol workbench source
+│   └── live_capture.py              # Live frame capture & image generation tool
 ├── install.sh                       # One-command Fedora installer
 ├── FEDORA_INSTALLATION_GUIDE.md     # Detailed Arabic installation guide
 └── README.md
